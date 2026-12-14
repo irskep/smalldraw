@@ -242,6 +242,17 @@ export function createNewDocumentDialogView(options: {
 
   return {
     el: scaffold.el,
+    onmount: () => scaffold.onmount(),
+    onunmount() {
+      scaffold.onunmount();
+      if ($state.get().open) {
+        updateState((state) => ({
+          ...state,
+          open: false,
+          selectedCategoryId: null,
+        }));
+      }
+    },
     setOpen(open, mode = "all") {
       updateState((state) => ({
         ...state,

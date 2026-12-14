@@ -1,13 +1,13 @@
 import { el, setChildren } from "redom";
 
 import { $accountSync, retryAccountSync } from "../documents/accountWorkspace";
+import { bindAtom } from "./atomBindings";
 
 /** Only problems need a persistent place in the drawing UI. */
 export class AccountSyncNotice {
   readonly el = el("div", { role: "status" });
-  private unsubscribe?: () => void;
-  onmount() {
-    this.unsubscribe = $accountSync.subscribe(({ error }) => {
+  bind() {
+    return bindAtom($accountSync, ({ error }) => {
       this.el.hidden = !error;
       setChildren(
         this.el,
@@ -23,8 +23,5 @@ export class AccountSyncNotice {
           : [],
       );
     });
-  }
-  onunmount() {
-    this.unsubscribe?.();
   }
 }

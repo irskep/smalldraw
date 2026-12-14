@@ -28,7 +28,7 @@ export const $accountSync = atom<{ busy: boolean; error: string | null }>({
   error: null,
 });
 export function retryAccountSync() {
-  window.dispatchEvent(new Event("drawing-sync-retry"));
+  window.dispatchEvent(new window.Event("drawing-sync-retry"));
 }
 class AccountIdentityChanged extends Error {}
 const TAB = crypto.randomUUID();

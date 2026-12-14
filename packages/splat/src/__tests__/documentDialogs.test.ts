@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
+import { mount, unmount } from "redom";
+
 import { getColoringCategories } from "../coloring/categories";
 import type { KidsDocumentSummary } from "../documents";
+import { $accountSync } from "../documents/accountWorkspace";
 import { createDocumentBrowserDialogView } from "../view/DocumentBrowserDialogView";
 import { createNewDocumentDialogView } from "../view/NewDocumentDialogView";
 
@@ -490,4 +493,83 @@ test("coloring entry hides the blank choice and creates only after choosing a pa
     )?.hidden,
   ).toBe(false);
   view.el.remove();
+});
+
+test("document dialogs honor open requests made before mounting and close on removal", () => {
+  const dialogs = [
+    createNewDocumentDialogView({ onClose() {}, onCreate() {} }),
+    createDocumentBrowserDialogView({
+      onClose() {},
+      onOpenCreateDialog() {},
+      onOpenDocument() {},
+      onDeleteDocument() {},
+    }),
+  ];
+  for (const dialog of dialogs) {
+    dialog.setOpen(true);
+    const modal = dialog.el.querySelector("dialog")!;
+    expect(modal.open).toBeFalse();
+    mount(document.body, dialog);
+    try {
+      expect(modal.open).toBeTrue();
+    } finally {
+      unmount(document.body, dialog);
+    }
+    expect(modal.open).toBeFalse();
+    expect(dialog.isOpen()).toBeFalse();
+  }
+});
+
+test("account sync notice follows the browser footer lifetime and retries errors", () => {
+  const dialog = createDocumentBrowserDialogView({
+    onClose() {},
+    onOpenCreateDialog() {},
+    onOpenDocument() {},
+    onDeleteDocument() {},
+  });
+  const account = {
+    status: "signed-in" as const,
+    userId: "pat",
+    username: "Pat",
+    busy: false,
+    error: null,
+  };
+  const initial = $accountSync.get();
+  const listeners = $accountSync.lc;
+  let retries = 0;
+  const retry = () => retries++;
+  window.addEventListener("drawing-sync-retry", retry);
+  try {
+    mount(document.body, dialog);
+    expect($accountSync.lc).toBe(listeners);
+    dialog.setAccountState(account);
+    expect($accountSync.lc).toBe(listeners + 1);
+    const notice = dialog.el.querySelector<HTMLElement>('[role="status"]')!;
+    $accountSync.set({ busy: false, error: "Sync failed" });
+    expect(notice.hidden).toBeFalse();
+    expect(notice.textContent).toContain("Sync failed");
+    notice.querySelector("button")!.click();
+    expect(retries).toBe(1);
+    dialog.setAccountState(null);
+    expect($accountSync.lc).toBe(listeners);
+    $accountSync.set({ busy: false, error: null });
+    expect(notice.textContent).toContain("Sync failed");
+    dialog.setAccountState(account);
+    expect($accountSync.lc).toBe(listeners + 1);
+    expect(notice.hidden).toBeTrue();
+    expect(notice.textContent).toBe("");
+    dialog.setOpen(true);
+    unmount(document.body, dialog);
+    expect(dialog.el.querySelector("dialog")!.open).toBeFalse();
+    expect($accountSync.lc).toBe(listeners);
+    $accountSync.set({ busy: false, error: "Still offline" });
+    mount(document.body, dialog);
+    expect($accountSync.lc).toBe(listeners + 1);
+    expect(notice.textContent).toContain("Still offline");
+  } finally {
+    if (dialog.el.isConnected) unmount(document.body, dialog);
+    window.removeEventListener("drawing-sync-retry", retry);
+    $accountSync.set(initial);
+  }
+  expect($accountSync.lc).toBe(listeners);
 });

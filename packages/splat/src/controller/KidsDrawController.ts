@@ -362,8 +362,8 @@ export function createKidsDrawController(options: {
       void createNewDocumentFromBrowser(request);
     },
   });
-  mount(appElement, documentBrowserDialog.el);
-  mount(appElement, newDocumentDialog.el);
+  mount(appElement, documentBrowserDialog);
+  mount(appElement, newDocumentDialog);
   let documentRuntimeController: DocumentRuntimeController | null = null;
   const documentPickerController = new DocumentPickerController({
     browserDialog: documentBrowserDialog,
@@ -728,8 +728,8 @@ export function createKidsDrawController(options: {
       lifecycleScope.disposeAll();
 
       pipeline.dispose();
-      unmount(appElement, documentBrowserDialog.el);
-      unmount(appElement, newDocumentDialog.el);
+      unmount(appElement, documentBrowserDialog);
+      unmount(appElement, newDocumentDialog);
       if (!providedCore) {
         core.destroy();
       }

@@ -10,10 +10,14 @@ export function bindAtom<TValue>(
   store: ReadableAtom<TValue>,
   apply: (value: TValue) => void,
 ): () => void {
-  apply(store.get());
-  return store.subscribe((value) => {
-    apply(value);
-  });
+  const stop = store.listen((value) => apply(value));
+  try {
+    apply(store.get());
+  } catch (error) {
+    stop();
+    throw error;
+  }
+  return stop;
 }
 
 export function bindList<TItem>(

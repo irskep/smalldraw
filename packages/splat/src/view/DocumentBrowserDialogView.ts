@@ -10,7 +10,7 @@ import {
 import "./DocumentBrowserDialogView.css";
 
 import { Trash2, X } from "lucide";
-import { atom } from "nanostores";
+import { atom, computed } from "nanostores";
 import { el, list, mount, setChildren } from "redom";
 
 import type { AccountSessionState } from "../app/createAccountSession";
@@ -213,7 +213,8 @@ export function createDocumentBrowserDialogView(options: {
   accountButton.setOnPress(() => options.onAccountAction?.());
   const accountBar = el("div.kids-draw-document-browser-dialog__account");
   mount(accountBar, accountStatus);
-  mount(accountBar, new AccountSyncNotice());
+  const syncNotice = new AccountSyncNotice();
+  mount(accountBar, syncNotice);
   mount(accountBar, accountButton);
   scaffold.setFooterAlignment("start");
   mount(body, grid);
@@ -232,7 +233,8 @@ export function createDocumentBrowserDialogView(options: {
     }
   });
 
-  root.append(scaffold.el, previewOverlay);
+  mount(root, scaffold);
+  mount(root, previewOverlay);
 
   const loadingEl = document.createElement("p");
   loadingEl.className = "kids-draw-document-browser-dialog__loading";
@@ -421,8 +423,32 @@ export function createDocumentBrowserDialogView(options: {
     );
   });
 
+  // The footer can be removed and reinserted while the dialog stays mounted.
+  const $hasAccount = computed($state, (state) => state.account !== null);
+  let stopAccount: (() => void) | undefined;
+  let stopNotice: (() => void) | undefined;
   return {
     el: root,
+    onmount() {
+      stopAccount = bindAtom($hasAccount, (visible) => {
+        stopNotice?.();
+        stopNotice = visible ? syncNotice.bind() : undefined;
+      });
+    },
+    onunmount() {
+      clearLongPressTimeout();
+      stopAccount?.();
+      stopNotice?.();
+      stopNotice = undefined;
+      if ($state.get().open) {
+        updateState((state) => ({
+          ...state,
+          open: false,
+          previewDocUrl: null,
+          touchPressDocUrl: null,
+        }));
+      }
+    },
     setAccountState(account) {
       updateState((state) => ({ ...state, account }));
     },
