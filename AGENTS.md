@@ -20,3 +20,13 @@ Use nanostore atoms to store application state over class properties where appro
 Commit frequently. The Acemagician post-commit hook pushes the current branch to the private Forgejo CI repository. Check https://forgejo.landey.club/steve/smalldraw/actions for results. GitHub remains origin.
 
 For UI and styling work, read @packages/design-system/DESIGN_SYSTEM_GUIDELINES.md and use the shared design system.
+
+## Production deployment
+
+When asked to deploy to production, work in `~/projects/smalldraw` on Acemagician (`ssh landey.club`).
+
+1. Start from a clean `main`. Run `git push origin main` for GitHub. If Forgejo is behind, run `mise run ci:push`.
+2. Run `mise run deploy`. It checks that both remotes match HEAD and pushes a UTC tag like `deploy-20261228T171416Z` to both. Keep `main` at that commit until deployment finishes.
+3. Follow the printed tag in [Forgejo Actions](https://forgejo.landey.club/steve/smalldraw/actions). Wait for both `check` and `deploy` to pass, then verify `curl -fsS https://splatterboard.app/healthz` returns `ok`. Report the tag and run URL.
+
+See [infra/README.md](infra/README.md) for retries and rollback.
