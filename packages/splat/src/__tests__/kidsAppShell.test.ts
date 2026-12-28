@@ -2831,6 +2831,16 @@ describe("splatterboard shell", () => {
       }, 100);
       expect(presentationApplied).toBeTrue();
 
+      const penSelected = await waitUntil(
+        () =>
+          container.querySelector(
+            '[data-tool-variant="brush.freehand"][aria-pressed="true"]',
+          ) !== null,
+        100,
+      );
+      expect(penSelected).toBeTrue();
+      expect(app.store.getSharedSettings().strokeColor).toBe("#ff4d6d");
+
       app.destroy();
       app = await createKidsDrawApp({
         container,

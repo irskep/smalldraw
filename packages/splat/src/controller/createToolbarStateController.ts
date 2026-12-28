@@ -28,6 +28,7 @@ export type ToolbarStatePolicy = {
   opaqueFillColor: string;
   normalDefaultToolId: string;
   coloringDefaultToolId: string;
+  coloringDefaultStrokeColor: string;
   normalDefaultStrokeWidth: number;
   coloringDefaultStrokeWidth: number;
 };
@@ -36,7 +37,8 @@ export const DEFAULT_TOOLBAR_STATE_POLICY: ToolbarStatePolicy = {
   opaqueStrokeColor: "#000000",
   opaqueFillColor: "#ffffff",
   normalDefaultToolId: "brush.marker",
-  coloringDefaultToolId: "fill.basic",
+  coloringDefaultToolId: "brush.freehand",
+  coloringDefaultStrokeColor: "#ff4d6d",
   normalDefaultStrokeWidth: 8,
   coloringDefaultStrokeWidth: 24,
 };
@@ -199,14 +201,13 @@ export class ToolbarStateController {
       forceDefaults?: boolean;
     },
   ): void {
-    const defaultStrokeWidth =
-      presentation.mode === "coloring"
-        ? this.policy.coloringDefaultStrokeWidth
-        : this.policy.normalDefaultStrokeWidth;
-    const defaultToolId =
-      presentation.mode === "coloring"
-        ? this.policy.coloringDefaultToolId
-        : this.policy.normalDefaultToolId;
+    const isColoring = presentation.mode === "coloring";
+    const defaultStrokeWidth = isColoring
+      ? this.policy.coloringDefaultStrokeWidth
+      : this.policy.normalDefaultStrokeWidth;
+    const defaultToolId = isColoring
+      ? this.policy.coloringDefaultToolId
+      : this.policy.normalDefaultToolId;
     const docUrl = this.options.getCurrentDocUrl();
     const shared = this.options.store.getSharedSettings();
     const resolvedInitialToolbarUiState =
@@ -214,7 +215,9 @@ export class ToolbarStateController {
         catalog: this.options.catalog,
         current: {
           activeToolId: defaultToolId,
-          strokeColor: this.policy.opaqueStrokeColor,
+          strokeColor: isColoring
+            ? this.policy.coloringDefaultStrokeColor
+            : this.policy.opaqueStrokeColor,
           strokeWidth: getNearestStrokeWidthOption(defaultStrokeWidth),
         },
         persisted: options?.forceDefaults
