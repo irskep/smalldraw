@@ -1,10 +1,29 @@
-# Coloring asset hosting
+# Production releases
+
+In `~/projects/smalldraw` on Acemagician, run `git push origin main` and
+`mise run deploy`. The task requires clean main at the same commit on GitHub
+and Forgejo. It creates an annotated UTC tag like `deploy-20261228T081530Z`
+and pushes it to GitHub first, then Forgejo. If the second push fails, retry
+with `git push forgejo refs/tags/TAG` using the existing tag.
+
+Watch [Forgejo Actions](https://forgejo.landey.club/steve/smalldraw/actions)
+for the outcome. Branch pushes run checks only. Release tags run those checks
+again. The deploy job verifies the tag and GitHub main, publishes assets,
+builds the Fly image remotely, and checks `https://splatterboard.app/healthz`.
+Keep main at the release commit until deployment finishes. To retry a failed
+release after fixing infrastructure, run `mise run deploy` for a new timestamp.
+
+Store the three R2 publishing values below and an app-scoped `FLY_API_TOKEN`
+in the private Forgejo repository's Actions secrets. Rotate the Fly token
+before its one-year expiry. Runtime secrets stay on Fly.
+
+## Coloring asset hosting
 
 Public artwork lives in the `splatterboard-assets` R2 Standard bucket, connected
 to `https://assets.splatterboard.app` (minimum TLS 1.2). User drawing thumbnails
 remain in the separate `splatterboard-thumbnails` bucket.
 
-`mise run deploy` runs these steps in order:
+The Forgejo release job runs these steps in order:
 
 1. Build: prepare the asset manifest and frontend bundles. SVG objects are
    gzip-compressed without rasterization; WebP bytes remain unchanged.
@@ -14,7 +33,7 @@ remain in the separate `splatterboard-thumbnails` bucket.
 3. Deploy the Fly image, which contains no coloring artwork.
 
 Publishing uses `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY`
-from the untracked `.env.prod`. The key needs Object Read & Write access to
+from Forgejo secrets. Manual asset tasks read the untracked `.env.prod`. The key needs Object Read & Write access to
 `splatterboard-assets`. These credentials are never embedded in the frontend.
 
 Asset URLs include a hash of their collection's filenames and encoded contents.

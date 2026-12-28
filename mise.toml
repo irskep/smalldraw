@@ -201,20 +201,9 @@ fly secrets set \
   -a splatterboard
 """
 
-[tasks."server:deploy"]
-description = "Deploy server image. The Docker CMD runs drizzle-kit push against the runtime DATABASE_URL before starting the server."
-run = [
-  "bun run scripts/check-bun-version.ts",
-  "fly deploy -c apps/server/fly.toml --build-arg BUN_VERSION={{ read_file(path='.bun-version') | trim }}",
-]
-
 [tasks.deploy]
-description = "Build frontends, publish and verify R2 artwork, then deploy the server image. Database migration runs at startup."
-run = [
-  "mise run prod:build",
-  "mise run assets:publish",
-  "mise run server:deploy",
-]
+description = "Tag synced main in UTC and trigger production deployment on Forgejo"
+run = "bash scripts/release.sh"
 
 [tasks."test:browser:wasm"]
 description = "Build both production frontends and test binary WASM, persistence, and account recovery in Chromium against a temporary database."

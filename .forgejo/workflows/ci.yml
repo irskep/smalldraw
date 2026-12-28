@@ -18,3 +18,47 @@ jobs:
           GOMAXPROCS: "2"
       - run: cd packages/design-system && bunx playwright install --with-deps --only-shell chromium
       - run: bun run test:all
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/deploy-')
+    runs-on: linux
+    steps:
+      - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify release tag and GitHub main
+        run: |
+          set -euo pipefail
+          echo "$GITHUB_REF_NAME" | grep -Ex 'deploy-[0-9]{8}T[0-9]{6}Z'
+          main=$(git ls-remote --exit-code https://github.com/irskep/smalldraw.git refs/heads/main | cut -f1)
+          test "$(git rev-parse HEAD)" = "$main"
+      - uses: https://github.com/oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - name: Build production portal and editor
+        run: bun run scripts/prod-build.ts
+        env:
+          NODE_ENV: production
+          DEPLOY_HOST: splatterboard.app
+          GOMAXPROCS: "2"
+          RAYON_NUM_THREADS: "2"
+      - name: Install verified Fly CLI
+        run: |
+          set -eu
+          curl -fsSL --retry 3 https://github.com/superfly/flyctl/releases/download/v0.5.42/flyctl_0.5.42_Linux_x86_64.tar.gz -o /tmp/flyctl.tar.gz
+          echo 'd6f84b79fc986403c0f569b55164e59348d80d2a6645ca618a507b7e3c658493  /tmp/flyctl.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/flyctl.tar.gz -C /tmp flyctl
+      - name: Publish and verify coloring assets
+        run: bun scripts/publish-coloring-assets.ts
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - name: Deploy the tagged image to Fly
+        run: /tmp/flyctl deploy --remote-only --config apps/server/fly.toml --build-arg BUN_VERSION="$(cat .bun-version)" --image-label "$GITHUB_REF_NAME"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Check production
+        run: curl -fsS --retry 6 --retry-all-errors --max-time 15 https://splatterboard.app/healthz | grep -Fx ok

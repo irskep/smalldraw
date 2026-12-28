@@ -23,8 +23,10 @@ The three user units live in `~/homelab/acemagician/caddy/`. To reinstall,
 link them with `systemctl --user link ~/homelab/acemagician/caddy/splatterboard*`
 and run `systemctl --user enable --now splatterboard-dev.service splatterboard.socket`.
 The development database lives under `apps/server/sqlite/`. Keep the checkout's
-`.env` private. Production still uses `mise run deploy` for `splatterboard.app`
-and requires Fly authentication and the production R2 configuration in `.env.prod`.
+`.env` private. To release, push main to GitHub and run `mise run deploy` from the clean
+Acemagician checkout. The task publishes a UTC tag to GitHub and Forgejo.
+Follow the release through the production health check in Forgejo Actions.
+Only the release job needs publishing credentials.
 
 ## Standalone local services
 

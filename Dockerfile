@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Supplied by mise server:deploy from .bun-version; no floating fallback.
+# Supplied by Forgejo Actions from .bun-version; no floating fallback.
 ARG BUN_VERSION
 FROM oven/bun:${BUN_VERSION}-alpine AS base
 WORKDIR /app

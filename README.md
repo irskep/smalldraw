@@ -60,7 +60,7 @@ Use `mise run ...` or `mise exec -- bun ...`; do not run `bun upgrade` against
 a mise-managed installation. Dependency installation, production builds, CI,
 and Docker builds verify the actual executable version.
 
-Deploy with `mise run deploy`, which passes the pinned version to Docker.
+On Acemagician, push main to GitHub and run `mise run deploy`. Forgejo tests the [timestamped release](infra/README.md) and deploys it to Fly.
 For a manual Docker build, supply `--build-arg BUN_VERSION="$(cat .bun-version)"`;
 the build rejects a version that differs from the pin.
 
