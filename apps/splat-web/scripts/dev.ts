@@ -19,7 +19,7 @@ async function serveFillWorker() {
 
 Bun.serve({
   port: 3001,
-  hostname: "0.0.0.0",
+  hostname: process.env.SPLATTERBOARD_DEV_HOST ? "127.0.0.1" : "0.0.0.0",
   development: { hmr: true, console: true },
   routes: {
     "/": index,

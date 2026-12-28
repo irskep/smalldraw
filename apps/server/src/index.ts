@@ -203,19 +203,25 @@ app.get("*", (req, res, next) => {
 });
 
 const stopDocumentCleanup = startDocumentCleanup();
-const server = app.listen(PORT, () => {
-  lifecycle.ready = true;
-  console.log(`Listening on port ${PORT}`);
-  const r2ThumbnailConfig = getR2ThumbnailConfig();
-  if (!r2ThumbnailConfig.ready || !r2ThumbnailConfig.publicBaseUrl) {
-    console.warn("[server:thumbnails] R2 config incomplete", {
-      missing: [
-        ...r2ThumbnailConfig.missing,
-        r2ThumbnailConfig.publicBaseUrl ? null : "R2_PUBLIC_BASE_URL",
-      ].filter((name): name is string => Boolean(name)),
-    });
-  }
-});
+const server = app.listen(
+  {
+    port: PORT,
+    host: process.env.SPLATTERBOARD_DEV_HOST ? "127.0.0.1" : undefined,
+  },
+  () => {
+    lifecycle.ready = true;
+    console.log(`Listening on port ${PORT}`);
+    const r2ThumbnailConfig = getR2ThumbnailConfig();
+    if (!r2ThumbnailConfig.ready || !r2ThumbnailConfig.publicBaseUrl) {
+      console.warn("[server:thumbnails] R2 config incomplete", {
+        missing: [
+          ...r2ThumbnailConfig.missing,
+          r2ThumbnailConfig.publicBaseUrl ? null : "R2_PUBLIC_BASE_URL",
+        ].filter((name): name is string => Boolean(name)),
+      });
+    }
+  },
+);
 
 server.on("upgrade", async (request, socket, head) => {
   if (lifecycle.draining) {

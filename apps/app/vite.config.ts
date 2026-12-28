@@ -9,6 +9,9 @@ import { automergeAsset } from "../../scripts/automerge-asset.mjs";
 import { landingBudget } from "../../scripts/landing-budget.mjs";
 import { prerenderColoringBook } from "./prerender.js";
 
+const devHost = process.env.SPLATTERBOARD_DEV_HOST;
+const api = "http://127.0.0.1:3030";
+
 export default defineConfig(({ command }) => ({
   base: process.env.VITE_BASE,
   plugins: [
@@ -39,15 +42,22 @@ export default defineConfig(({ command }) => ({
     },
   ],
   server: {
-    host: "0.0.0.0",
-    port: 3000,
+    host: devHost ? "127.0.0.1" : "0.0.0.0",
+    port: devHost ? 13000 : 3000,
+    strictPort: true,
+    allowedHosts: devHost ? [devHost] : [],
     proxy: {
+      "/api/": api,
+      "/healthz": api,
+      "/coloring/": api,
+      "/sync": { target: api, ws: true },
       "/_bun": {
-        target: "http://localhost:3001",
+        ws: true,
+        target: "http://127.0.0.1:3001",
         changeOrigin: true,
       },
       "^/draw(?:/|$)": {
-        target: "http://localhost:3001",
+        target: "http://127.0.0.1:3001",
         changeOrigin: true,
         rewrite: (requestPath) => requestPath.replace(/^\/draw\/?/, "/") || "/",
       },

@@ -33,7 +33,7 @@ node = "24"
 
 [tasks."db:push"]
 env = { _.file = ".env", DATABASE_URL = "./sqlite/dev.db" }
-run = "bunx drizzle-kit push"
+run = "mkdir -p apps/server/sqlite && bunx drizzle-kit push"
 
 [tasks."db:generate"]
 env = { _.file = ".env", DATABASE_URL = "./sqlite/dev.db" }
@@ -42,11 +42,7 @@ run = "bunx drizzle-kit generate"
 [tasks."server:dev"]
 dir = "apps/server"
 env = { _.file = ".env", DATABASE_URL = "./sqlite/dev.db" }
-run = """
-export FRONTEND_ORIGINS="$(bash ../../scripts/derive-frontend-origins.sh)"
-printf 'server:dev FRONTEND_ORIGINS=%s\n' "$FRONTEND_ORIGINS"
-bun run dev
-"""
+run = "bash ../../scripts/dev-env.sh"
 
 [tasks."server:bootstrap-admin:dev"]
 dir = "apps/server"
@@ -70,8 +66,8 @@ run = "bunx drizzle-kit studio"
 
 [tasks."portal:web:dev"]
 dir = "apps/app"
-env = { VITE_API_URL = "http://localhost:3030/api/v1", VITE_BASE = "/" }
-run = "bun run dev"
+env = { VITE_BASE = "/" }
+run = "bash ../../scripts/dev-env.sh"
 
 [tasks."prod:build"]
 env = { _.file = ".env", NODE_ENV = "production", DATABASE_URL = "./sqlite/prod.db", DEPLOY_HOST = "splatterboard.app" }
@@ -85,8 +81,8 @@ run = "bun src/index.ts"
 [tasks."splat:web:dev"]
 alias = ["splat:dev"]
 dir = "apps/splat-web"
-env = { _.file = ".env", SPLATTERBOARD_PUBLIC_SYNC_SERVER_HTTP_URL = "http://localhost:3030/api/v1", SPLATTERBOARD_PUBLIC_SYNC_SERVER_WEBSOCKET_URL = "ws://localhost:3030", SPLATTERBOARD_PUBLIC_JOIN_BASE_URL = "http://localhost:3000/draw/", SPLATTERBOARD_PUBLIC_ASSET_BASE_URL = "http://localhost:3030", SPLATTERBOARD_PUBLIC_COLORING_ASSET_BASE_URL = "" }
-run = "bun run dev"
+env = { _.file = ".env" }
+run = "bash ../../scripts/dev-env.sh"
 
 [tasks."design-system:dev"]
 alias = ["ds:dev"]

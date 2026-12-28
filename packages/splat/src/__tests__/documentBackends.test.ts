@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 
 import { indexedDB as fakeIndexedDB } from "fake-indexeddb";
 
@@ -14,6 +14,12 @@ async function deleteDatabase(databaseName: string): Promise<void> {
 }
 
 describe("document backends", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+  afterEach(() => {
+    if (original) Object.defineProperty(globalThis, "indexedDB", original);
+    else Reflect.deleteProperty(globalThis, "indexedDB");
+  });
+
   test("local backend supports document CRUD, current document pointer, and thumbnails", async () => {
     const currentDocStorageKey = `kids-draw-doc-url-test-${Math.random()}`;
     const backend = createLocalDocumentBackend({
@@ -116,10 +122,7 @@ describe("document backends", () => {
   });
 
   test("local backend reopens after the indexeddb connection is closed by deleteDatabase", async () => {
-    Object.defineProperty(globalThis, "indexedDB", {
-      configurable: true,
-      value: fakeIndexedDB,
-    });
+    Object.assign(globalThis, { indexedDB: fakeIndexedDB });
     const databaseName = `kids-draw-documents-test-${Math.random()}`;
     const backend = createLocalDocumentBackend({
       currentDocStorageKey: `kids-draw-doc-url-test-${Math.random()}`,

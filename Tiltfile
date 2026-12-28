@@ -23,6 +23,7 @@ local_resource(
         "apps/server/docs",
         "packages/splat/src",
         "scripts/derive-frontend-origins.sh",
+        "scripts/dev-env.sh",
         "mise.toml",
         ".env",
     ],
@@ -45,6 +46,7 @@ local_dev_server(
         "packages/geometry/src",
         "packages/renderer-canvas/src",
         "packages/renderer-raster/src",
+        "scripts/dev-env.sh",
         "mise.toml",
     ],
     port=3001,
@@ -58,9 +60,10 @@ local_dev_server(
         "apps/app/src",
         "apps/app/package.json",
         "apps/app/vite.config.ts",
+        "scripts/dev-env.sh",
         "mise.toml",
     ],
-    port=3000,
+    port=13000 if os.getenv("SPLATTERBOARD_DEV_HOST") else 3000,
     resource_deps=["app-server"],
 )
 
