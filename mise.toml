@@ -26,15 +26,10 @@ bun = "{{ read_file(path='.bun-version') | trim }}"
 tilt = "0.37.1"
 hk = "2.7.1"
 pkl = "0.32.1"
-"github:irskep/localci" = "0.2.11"
 node = "24"
 "pipx:persistproc" = "latest"
 "npm:wrangler" = "latest"
 "pipx:zensical" = "0.0.71"
-
-[tasks."localci:setup"]
-description = "Install dependencies for LocalCI runs"
-run = ["mise install", "bun install --frozen-lockfile"]
 
 [tasks."db:push"]
 env = { _.file = ".env", DATABASE_URL = "./sqlite/dev.db" }
@@ -311,9 +306,6 @@ run = "bun run scripts/benchmarks/account-checkpoint-load.ts"
 [tasks."lint"]
 description = "Lint and check formatting across the workspace"
 run = "bun run lint"
-
-[tasks."localci:test"]
-run = "bun run test"
 
 [tasks.test]
 run = "bun run test"

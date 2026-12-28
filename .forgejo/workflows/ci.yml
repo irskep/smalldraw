@@ -1,0 +1,20 @@
+name: Checks
+on: [push, workflow_dispatch]
+
+jobs:
+  check:
+    runs-on: linux
+    steps:
+      - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: https://github.com/oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run ts:check
+        env:
+          GOMAXPROCS: "2"
+      - run: cd packages/design-system && bunx playwright install --with-deps --only-shell chromium
+      - run: bun run test:all

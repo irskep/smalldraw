@@ -2,7 +2,7 @@ import { createServer } from "node:net";
 
 import { defineConfig } from "@playwright/test";
 
-// Never accidentally test a stale server or another LocalCI checkout.
+// Never accidentally test a stale server or another CI checkout.
 const managedPort =
   process.env.PLAYWRIGHT_PORT ??
   (await new Promise<string>((resolve, reject) => {

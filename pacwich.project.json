@@ -7,7 +7,14 @@
       "patterns": ["*"],
       "config": {
         "defaultInputs": {
-          "files": ["**/*", "/*", "/scripts/**", "/.github/**", "/patches/**"]
+          "files": [
+            "**/*",
+            "/*",
+            "/scripts/**",
+            "/.github/**",
+            "/.forgejo/**",
+            "/patches/**"
+          ]
         },
         "verify": {
           "workspaceDependencies": {
@@ -25,6 +32,7 @@
             "/*",
             "/scripts/**",
             "/.github/**",
+            "/.forgejo/**",
             "/patches/**",
             "/docs/**"
           ],

@@ -7,10 +7,7 @@ import { $ } from "bun";
 export async function runTestStep(
   name: string,
   command: string[],
-  {
-    verbose = false,
-    logDirectory = process.env.LOCALCI_TASK_OUTPUT_DIR ?? ".cache/tests",
-  } = {},
+  { verbose = false, logDirectory = ".cache/tests" } = {},
 ): Promise<number> {
   const started = performance.now();
   console.log(`Running ${name} tests…`);

@@ -7,7 +7,7 @@ import {
 
 import { runTestStep } from "./test-output";
 
-// localci checks out detached commits. A commit on main's history still uses
+// A commit on main's history still uses
 // its parent; detached feature commits compare with main, like named branches.
 export async function comparisonBase(
   cwd = process.cwd(),
