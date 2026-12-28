@@ -6,7 +6,7 @@ import { $ } from "bun";
 import type { KidsDrawApp } from "../packages/splat/src/createKidsDrawApp";
 
 // Capture real fills and UI, using the same palette controls as a person coloring.
-const origin = process.argv[2] ?? "http://localhost:3000";
+const origin = process.argv[2] ?? "http://127.0.0.1:13000";
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({

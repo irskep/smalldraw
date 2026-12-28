@@ -29,7 +29,14 @@ The app stores drawing documents in Automerge, renders committed content into ra
 | `apps/server` | HTTP API, authentication, metadata, thumbnails, Automerge sync/storage |
 | `apps/docs-site` | Zensical tasks and TypeDoc generation for `docs/` |
 
-## Local development
+## Development
+
+Edit `~/projects/smalldraw` on Acemagician over SSH to `landey.club`.
+[The live preview](https://splatterboard.landey.club/) follows this checkout.
+GitHub remains the canonical remote. [Forgejo Actions](https://forgejo.landey.club/steve/smalldraw/actions)
+checks the private CI copy. See the [development guide](docs/guides/development.md).
+
+### Standalone local development
 
 Use Bun and the tasks in `mise.toml`. Tilt orchestrates the local services; check whether it is already running before starting another instance.
 
@@ -69,7 +76,7 @@ Run `mise install`, `bun install --frozen-lockfile`, then `mise run hooks:instal
 once per checkout. hk runs Oxlint, Oxfmt, and every workspace's typecheck before
 each commit. These checks run concurrently and reject errors without changing
 or staging files. Use `mise run hooks:check` to check everything manually.
-The existing localci post-commit hook remains independent.
+On Acemagician, `mise run ci:install` also installs the Forgejo post-commit hook.
 
 All `tsc` commands use the pinned TypeScript 7.1 beta native compiler.
 Incremental checking reuses each project's ignored `.tsbuildinfo` cache on repeat
@@ -78,12 +85,12 @@ the cache simply forces a fresh check.
 Internal packages export their TypeScript source directly; Vite/Bun bundle the
 applications. There is no separate library bundling or declaration-generation step.
 
-Pacwich schedules tests only in localci. Use `mise run test` for affected tests,
+Pacwich schedules workspace tests. Use `mise run test` for affected tests,
 or `mise run test:all` for all tests, including managed design-system browser
 tests. No linting, formatting, typechecking, or builds run in that path.
 At most four workspaces run at once, with the longest suite started first.
 Successful runs print a short summary. Full output is saved under `.cache/tests/`
-(or the localci task output directory), and failures print the captured diagnostics.
+and failures print the captured diagnostics.
 Use `mise run test -- --verbose` for live debugging output, or
 `bun run test:all --verbose` for a verbose full run.
 

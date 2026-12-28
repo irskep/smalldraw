@@ -2,7 +2,31 @@
 
 The executable workflow is `mise.toml`. This is a Bun project; use `mise run` tasks rather than substituting npm commands. Read the repository's `AGENTS.md` and `design_principles.md` before making changes.
 
-## Local services
+## Live development on Acemagician
+
+Connect with `ssh landey.club` and edit `~/projects/smalldraw`. Open
+[Splatterboard](https://splatterboard.landey.club/) or [the editor](https://splatterboard.landey.club/draw/)
+on the tailnet and sign in through Authelia. Saving source files updates the preview.
+The user service sets `SPLATTERBOARD_DEV_HOST` and starts Tilt at login and boot.
+Caddy forwards authenticated requests over a Unix socket to Vite on loopback port
+13000. Vite proxies the editor, Bun HMR, API, artwork and sync WebSocket.
+
+```sh
+cd ~/projects/smalldraw
+mise exec -- tilt logs --tail 40
+curl -f http://127.0.0.1:13000/healthz
+systemctl --user status splatterboard-dev.service splatterboard.socket
+```
+
+Restart Tilt with `systemctl --user restart splatterboard-dev.service`.
+The three user units live in `~/homelab/acemagician/caddy/`. To reinstall,
+link them with `systemctl --user link ~/homelab/acemagician/caddy/splatterboard*`
+and run `systemctl --user enable --now splatterboard-dev.service splatterboard.socket`.
+The development database lives under `apps/server/sqlite/`. Keep the checkout's
+`.env` private. Production still uses `mise run deploy` for `splatterboard.app`
+and requires Fly authentication and the production R2 configuration in `.env.prod`.
+
+## Standalone local services
 
 Tilt may already be running. `Tiltfile` declares these services:
 
@@ -44,15 +68,18 @@ mise run //packages/renderer-canvas:test
 
 Tasks ending in `:fix` write changes. Keep formatting scoped when another contributor is working in the same checkout.
 
-hk runs Oxlint, Oxfmt, and workspace typechecks before commits. Install it once with `mise run hooks:install`. Commits then enqueue affected tests in LocalCI asynchronously. The hook prints the exact commit and commands for inspecting it. Prefer the full hash when checking a specific revision:
+Install the pre-commit checks with `mise run hooks:install`. For uncommitted
+work run `mise run hooks:check` and `mise run test:all`. To install the browser
+on a fresh Linux checkout, run `mise run design-system:test:ui:install`.
 
-```sh
-localci status --commit FULL_COMMIT_HASH
-localci wait --commit FULL_COMMIT_HASH
-localci artifacts --commit FULL_COMMIT_HASH --task //:localci:test
-```
-
-For uncommitted work, follow the repository requirement to run `localci wait --no-clone`; if no working-tree run exists, `localci run --no-clone --wait` starts one. Waiting does not itself enqueue a missing run. Avoid duplicate runs, especially alongside browser performance measurements.
+GitHub is `origin` and uses the repository-scoped SSH deploy key on Acemagician. The private remote `forgejo` is
+`https://forgejo.landey.club/steve/smalldraw.git`. After configuring Git
+authentication, run `mise run ci:install` once to enable post-commit pushes
+to Forgejo. The hook skips detached commits and uses normal fast-forward
+pushes. Use `mise run ci:push` to retry. Check
+[Forgejo Actions](https://forgejo.landey.club/steve/smalldraw/actions)
+for lint, formatting, type checks, workspace tests and Chromium tests.
+Push to GitHub separately with `git push origin HEAD`.
 
 ## Documentation
 

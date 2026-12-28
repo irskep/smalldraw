@@ -24,6 +24,7 @@ experimental = true
 [tools]
 bun = "{{ read_file(path='.bun-version') | trim }}"
 tilt = "0.37.1"
+flyctl = "0.5.42"
 hk = "2.7.1"
 pkl = "0.32.1"
 node = "24"
@@ -97,6 +98,10 @@ run = "bun run ts:check"
 [tasks."design-system:test"]
 dir = "packages/design-system"
 run = "bun run test"
+
+[tasks."design-system:test:ui:install"]
+dir = "packages/design-system"
+run = "bunx playwright install --only-shell chromium"
 
 [tasks."design-system:test:ui"]
 alias = ["ds:test:ui"]
@@ -305,6 +310,22 @@ run = "bun run lint"
 
 [tasks.test]
 run = "bun run test"
+
+[tasks."ci:push"]
+description = "Push the current branch to the private Forgejo CI copy"
+run = "git push forgejo HEAD"
+
+[tasks."ci:install"]
+description = "Send commits from this checkout to the private Forgejo runner"
+run = """
+set -eu
+test "$(git remote get-url --push forgejo)" = https://forgejo.landey.club/steve/smalldraw.git
+hook="$(git rev-parse --git-path hooks/post-commit)"
+target="$(git rev-parse --show-toplevel)/scripts/forgejo-post-commit"
+if [ "$(readlink "$hook" || true)" != "$target" ]; then
+  ln -s "$target" "$hook"
+fi
+"""
 
 [tasks."hooks:install"]
 description = "Install hk pre-commit checks"

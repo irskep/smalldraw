@@ -2,7 +2,7 @@ Project workflows live in @mise.toml. Prefer `mise run ...` tasks over ad hoc pa
 
 Local dev is orchestrated with Tilt. Assume `tilt up` may already be running; use `tilt logs` and inspect @Tiltfile before making assumptions about which services run or which ports they use.
 
-If you do not commit a set of changes, use 'localci wait --no-clone' to run all tests and static analysis.
+Development runs on Acemagician in ~/projects/smalldraw. Use https://splatterboard.landey.club for the live checkout and keep production deployment separate. For uncommitted work run `mise run hooks:check` and `mise run test:all`.
 
 Run 'mise tasks lint' to see all tasks. Tasks with :fix suffixes will write fixes.
 
@@ -17,6 +17,6 @@ Read @design_principles.md
 
 Use nanostore atoms to store application state over class properties where appropriate. Use re:dom component idioms rather than manual mount/unmount.
 
-Commit frequently, because the postcommit hook makes localci run comprehensive checks asynchronously. The postcommit hook will print basic instructions for seeing results, or you can run localci --help to see more options.
+Commit frequently. The Acemagician post-commit hook pushes the current branch to the private Forgejo CI repository. Check https://forgejo.landey.club/steve/smalldraw/actions for results. GitHub remains origin.
 
 For UI and styling work, read @packages/design-system/DESIGN_SYSTEM_GUIDELINES.md and use the shared design system.

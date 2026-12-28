@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+branch=$(git symbolic-ref -q HEAD) || exit 0
+# Skip intermediate detached commits during rebases. Never update GitHub here.
+GIT_TERMINAL_PROMPT=0 git push forgejo "HEAD:$branch" || {
+  echo "Forgejo CI push failed. Check git status and retry with mise run ci:push." >&2
+  exit 1
+}
