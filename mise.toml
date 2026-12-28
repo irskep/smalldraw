@@ -41,9 +41,7 @@ env = { _.file = ".env", DATABASE_URL = "./sqlite/dev.db" }
 run = "bunx drizzle-kit generate"
 
 [tasks."server:dev"]
-dir = "apps/server"
-env = { _.file = ".env", DATABASE_URL = "./sqlite/dev.db" }
-run = "bash ../../scripts/dev-env.sh"
+run = "bash scripts/dev-env.sh server"
 
 [tasks."server:bootstrap-admin:dev"]
 dir = "apps/server"
@@ -66,9 +64,7 @@ env = { _.file = ".env", DATABASE_URL = "./sqlite/dev.db" }
 run = "bunx drizzle-kit studio"
 
 [tasks."portal:web:dev"]
-dir = "apps/app"
-env = { VITE_BASE = "/" }
-run = "bash ../../scripts/dev-env.sh"
+run = "bash scripts/dev-env.sh app"
 
 [tasks."prod:build"]
 env = { _.file = ".env", NODE_ENV = "production", DATABASE_URL = "./sqlite/prod.db", DEPLOY_HOST = "splatterboard.app" }
@@ -81,9 +77,7 @@ run = "bun src/index.ts"
 
 [tasks."splat:web:dev"]
 alias = ["splat:dev"]
-dir = "apps/splat-web"
-env = { _.file = ".env" }
-run = "bash ../../scripts/dev-env.sh"
+run = "bash scripts/dev-env.sh splat-web"
 
 [tasks."design-system:dev"]
 alias = ["ds:dev"]

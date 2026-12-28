@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "apps/$1"
+
 # The gateway serves all three on one origin.
 if [[ -n "${SPLATTERBOARD_DEV_HOST:-}" ]]; then
   origin="https://$SPLATTERBOARD_DEV_HOST"
@@ -19,4 +21,9 @@ else
 fi
 export SPLATTERBOARD_PUBLIC_COLORING_ASSET_BASE_URL=""
 export VITE_API_URL="$SPLATTERBOARD_PUBLIC_SYNC_SERVER_HTTP_URL"
+export VITE_BASE=/
+if [[ "$1" == server ]]; then
+  export DATABASE_URL=./sqlite/dev.db
+  exec bun --env-file=../../.env --watch src/index.ts
+fi
 exec bun run dev

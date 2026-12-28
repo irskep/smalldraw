@@ -1,3 +1,7 @@
+# Keep the servers in Tilt's process group so a rebuild stops the whole process tree.
+def dev_server(app):
+    return ["bash", "scripts/dev-env.sh", app]
+
 watch_settings(ignore=["node_modules", "dist", ".git", "sqlite", "coverage"])
 
 def local_dev_server(name, serve_cmd, deps, port, resource_deps=[]):
@@ -16,7 +20,7 @@ def local_dev_server(name, serve_cmd, deps, port, resource_deps=[]):
 
 local_resource(
     "app-server",
-    serve_cmd="mise run server:dev",
+    serve_cmd=dev_server("server"),
     deps=[
         "apps/server/src",
         "apps/server/package.json",
@@ -37,7 +41,7 @@ local_resource(
 
 local_dev_server(
     "splat-web",
-    "mise run splat:web:dev",
+    dev_server("splat-web"),
     deps=[
         "apps/splat-web/src",
         "apps/splat-web/package.json",
@@ -55,7 +59,7 @@ local_dev_server(
 
 local_dev_server(
     "app-frontend",
-    "mise run portal:web:dev",
+    dev_server("app"),
     deps=[
         "apps/app/src",
         "apps/app/package.json",
@@ -69,7 +73,7 @@ local_dev_server(
 
 local_dev_server(
     "design-system",
-    "mise run design-system:dev",
+    ["bun", "run", "--cwd", "packages/design-system", "dev"],
     deps=[
         "packages/design-system/src",
         "packages/design-system/harness",
