@@ -1,5 +1,9 @@
 import "./check-bun-version";
 import { $ } from "bun";
+import {
+  createFileSystemProject,
+  type DetermineAffectedWorkspacesOptions,
+} from "pacwich";
 
 import { runTestStep } from "./test-output";
 
@@ -24,6 +28,23 @@ export async function comparisonBase(
     : null;
 }
 
+export async function affectedScriptTargets(
+  script: string,
+  changes: DetermineAffectedWorkspacesOptions<false>,
+): Promise<string[]> {
+  const { workspaceResults } =
+    await createFileSystemProject().determineAffectedWorkspaces({
+      ...changes,
+      script,
+    });
+  return workspaceResults
+    .filter(
+      ({ isAffected, workspace }) =>
+        isAffected && workspace.scripts.includes(script),
+    )
+    .map(({ workspace }) => workspace.name);
+}
+
 if (import.meta.main) {
   const started = performance.now();
   const verbose = process.argv.includes("--verbose");
@@ -33,30 +54,42 @@ if (import.meta.main) {
       ? `Testing workspaces affected since ${base} (including local edits)`
       : "Testing every workspace",
   );
-  const pacwich = ["bunx", "pacwich", ...(base ? ["affected"] : []), "run"];
-  const options = [
-    ...(base ? [`--base=${base}`] : []),
-    "--parallel=4",
-    "--output-style=prefixed",
-  ];
-  const steps: [string, string[]][] = [
-    [
-      "runner",
-      [
-        "bun",
-        "test",
-        "--timeout=15000",
-        "scripts/test-workspaces.test.ts",
-        "scripts/test-output.test.ts",
-        "scripts/coloring-asset-verification.test.ts",
-      ],
-    ],
-    ["workspaces", [...pacwich, "test", ...options]],
-    ["browser", [...pacwich, "test:ui:managed", ...options]],
-  ];
-  for (const [name, command] of steps) {
+  async function run(name: string, command: string[]) {
     const code = await runTestStep(name, command, { verbose });
     if (code !== 0) process.exit(code);
+  }
+
+  await run("runner", [
+    "bun",
+    "test",
+    "--timeout=15000",
+    "scripts/test-workspaces.test.ts",
+    "scripts/test-output.test.ts",
+    "scripts/coloring-asset-verification.test.ts",
+  ]);
+  for (const [name, script] of [
+    ["workspaces", "test"],
+    ["browser", "test:ui:managed"],
+  ] as const) {
+    const targets = base
+      ? await affectedScriptTargets(script, {
+          diffSource: "git",
+          diffOptions: { baseRef: base },
+        })
+      : [];
+    if (base && targets.length === 0) {
+      console.log(`${name}: skipped (no affected workspaces with ${script})`);
+      continue;
+    }
+    await run(name, [
+      "bunx",
+      "pacwich",
+      "run",
+      script,
+      ...targets,
+      "--parallel=4",
+      "--output-style=prefixed",
+    ]);
   }
   console.log(
     `Tests completed in ${((performance.now() - started) / 1000).toFixed(1)}s`,

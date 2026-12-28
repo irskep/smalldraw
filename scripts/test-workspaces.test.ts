@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { $ } from "bun";
 
-import { comparisonBase } from "./test-workspaces";
+import { affectedScriptTargets, comparisonBase } from "./test-workspaces";
 
 const directories: string[] = [];
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -74,4 +74,19 @@ test("main, feature branches, detached commits, and missing history choose safe 
   expect(await comparisonBase(dir)).toBe("origin/main");
   await git("update-ref", "-d", "refs/remotes/origin/main");
   expect(await comparisonBase(dir)).toBeNull();
+});
+
+test("only affected workspaces defining the requested test script run", async () => {
+  const targets = (file: string, script: string) =>
+    affectedScriptTargets(script, {
+      diffSource: "fileList",
+      changedFiles: [file],
+    });
+  const splat = "packages/splat/src/controller/createToolbarStateController.ts";
+  expect(await targets(splat, "test")).toContain("@smalldraw/splat");
+  expect(await targets(splat, "test:ui:managed")).toEqual([]);
+  expect(await targets("docs/index.md", "test")).toEqual([]);
+  expect(
+    await targets("packages/design-system/src/index.ts", "test:ui:managed"),
+  ).toEqual(["@smalldraw/design-system"]);
 });
